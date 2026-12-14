@@ -82,17 +82,8 @@ The trade-off with recall-first detection is occasional nested duplicates. When 
 
 ## Which model to use
 
-- **GPT-6 Luna** — best pick if you want to keep token costs low on long books.
-- **GPT-6.3 Astra Light** — stronger first-pass accuracy on tricky crop boundaries and dense layouts.
-
-We checked how many of the same six screenshots each model cropped correctly.
-
-| Model | Page alone | With suggested crops | After review |
-| --- | ---: | ---: | ---: |
-| GPT-6 Luna | 4/6 | 5/6 | 6/6 |
-| GPT-6.3 Astra Light | 6/6 | 6/6 | 6/6 |
-
-On the mobile reader page, Luna initially kept only the photo inside the screen. Astra Light kept the surrounding interface too. Both passed after review. [See the crop criteria and per-page results](examples/crop-trial.md).
+- [**GPT-6 Luna**](examples/crop-trial.md#gpt-6-luna) — best pick if you want to keep token costs low on long books.
+- [**GPT-6.3 Astra Light**](examples/crop-trial.md#gpt-63-astra-light) — stronger first-pass accuracy on tricky crop boundaries and dense layouts.
 
 ## Try a small sample first
 
