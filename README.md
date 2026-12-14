@@ -55,7 +55,7 @@ The two tables above and the chart below came straight from the converter. All t
 
 ## Which model should I use?
 
-Having used both models, I recommend **GPT-6 Luna** when keeping costs low matters most and **GPT-6.3 Astra Light** when you want higher review quality.
+I recommend **GPT-6 Luna** when keeping costs low matters most and **GPT-6.3 Astra Light** when you want higher review quality.
 
 [See how crop selection and a second review affected six screenshots with Luna.](examples/crop-trial.md)
 
