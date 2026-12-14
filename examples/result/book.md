@@ -1,6 +1,6 @@
 <!-- Page 1 -->
 
-The evening count
+## The evening count
 
 We counted ducks from the wooden bridge.
 
@@ -10,7 +10,7 @@ Six swans stayed close to the island.
 
 <!-- Page 2 -->
 
-Two visits to the pond
+## Two visits to the pond
 
 At dawn we counted twelve ducks by the reeds.
 
