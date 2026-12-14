@@ -11,7 +11,7 @@
 
 **PaddleOCR read “3 + 1 = 2” with 97.9% line confidence.** We think this may be the best PDF converter for scanned textbooks. See what a second look at the page catches.
 
-System.Object[]
+
 | Original PDF | PaddleOCR 3.8.0 | After LLM review | Compare |
 | --- | --- | --- | --- |
 | ![Superscript on page 61](examples/math2.png) | 104 = 10,000 | **10⁴ = 10,000** | [Original PDF](https://www.openintro.org/go/?id=os4_for_screen_reader#page=61) · [Converted](examples/formulas.md#page-61) |
