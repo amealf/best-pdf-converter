@@ -14,8 +14,8 @@
 
 | Original PDF | PaddleOCR 3.8.0 | After LLM review | Compare |
 | --- | --- | --- | --- |
-| ![Superscript on page 61](examples/math2.png) | 104 = 10,000 | **10⁴ = 10,000** | [Original PDF](https://www.openintro.org/go/?id=os4_for_screen_reader#page=61) · [Converted](examples/formulas.md#page-61) |
-| ![Fractions on page 95](examples/math3.png) | 3 + 1 = 2 | **⅓ + ⅓ = ⅔** | [Original PDF](https://www.openintro.org/go/?id=os4_for_screen_reader#page=95) · [Converted](examples/formulas.md#page-95) |
+| <img width="322" alt="Superscript on page 61" src="examples/math2.png"> | 104 = 10,000 | **10⁴ = 10,000** | [Original PDF](https://www.openintro.org/go/?id=os4_for_screen_reader#page=61)<br>[Converted](examples/formulas.md#page-61) |
+| <img width="322" alt="Fractions on page 95" src="examples/math3.png"> | 3 + 1 = 2 | **⅓ + ⅓ = ⅔** | [Original PDF](https://www.openintro.org/go/?id=os4_for_screen_reader#page=95)<br>[Converted](examples/formulas.md#page-95) |
 
 ## Give your agent one prompt
 

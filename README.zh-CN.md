@@ -13,8 +13,8 @@
 
 | 原页局部 | PaddleOCR 3.8.0 | 大模型复核后 | 查看示例 |
 | --- | --- | --- | --- |
-| ![第 61 页的上标](examples/math2.png) | 104 = 10,000 | **10⁴ = 10,000** | [原始 PDF](https://www.openintro.org/go/?id=os4_for_screen_reader#page=61) · [转换结果](examples/formulas.md#page-61) |
-| ![第 95 页的分数](examples/math3.png) | 3 + 1 = 2 | **⅓ + ⅓ = ⅔** | [原始 PDF](https://www.openintro.org/go/?id=os4_for_screen_reader#page=95) · [转换结果](examples/formulas.md#page-95) |
+| <img width="322" alt="第 61 页的上标" src="examples/math2.png"> | 104 = 10,000 | **10⁴ = 10,000** | [原始 PDF](https://www.openintro.org/go/?id=os4_for_screen_reader#page=61)<br>[转换结果](examples/formulas.md#page-61) |
+| <img width="322" alt="第 95 页的分数" src="examples/math3.png"> | 3 + 1 = 2 | **⅓ + ⅓ = ⅔** | [原始 PDF](https://www.openintro.org/go/?id=os4_for_screen_reader#page=95)<br>[转换结果](examples/formulas.md#page-95) |
 
 ## 把 PDF 和这段话交给 Codex
 
