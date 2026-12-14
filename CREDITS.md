@@ -1,6 +1,6 @@
 # Credits
 
-The [MIT license](LICENSE) covers the code and original pond example. The chart and table are the original PNGs from a CPU run. We added Markdown headings to the [reading copy](examples/result/book.md) for direct links. The plain OCR comparison uses the same PaddleOCR 3.7.0 models on the unmasked page.
+The [MIT license](LICENSE) covers the code and original pond and field notes examples. The [pond example](examples/result/book.md) and [two table examples](examples/tables/checks.md) use original CPU-generated crops. We added Markdown headings to both reading copies for direct links.
 
 The two [formula excerpts](examples/formulas.md) in the README are adapted from *OpenIntro Statistics*, fourth edition, David M. Diez, Mine Çetinkaya-Rundel and Christopher D. Barr, pp. 61 and 95. The cropped images and transcriptions are shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). [Original PDF](https://www.openintro.org/go/?id=os4_for_screen_reader) · [License guidance](https://openintro.org/go/?id=license)
 

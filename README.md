@@ -1,52 +1,66 @@
 <h1 align="center">Best PDF Converter</h1>
-<p align="center"><strong>Turn a whole PDF into illustrated Markdown. Let Codex check every page.</strong></p>
+<p align="center"><strong>PaddleOCR drafts the book. A vision-capable LLM checks it page by page.</strong></p>
 <p align="center">
   <a href="README.md">English</a> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a>
 </p>
 <p align="center">
-  <a href="AGENTS.md"><img alt="Codex workflow" src="https://img.shields.io/badge/Codex-agent%20workflow-116B59?style=flat-square"></a>
+  <a href="AGENTS.md"><img alt="Agent workflow" src="https://img.shields.io/badge/Agent-workflow-116B59?style=flat-square"></a>
   <a href="requirements.txt"><img alt="PaddleOCR 3.7.0" src="https://img.shields.io/badge/PaddleOCR-3.7.0-245AC2?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-586579?style=flat-square"></a>
 </p>
 
-**PaddleOCR read “3 + 1 = 2” with 97.9% line confidence.** We think this may be the best PDF converter for scanned textbooks. See what a second look at the page catches.
+This repository gives your agent a workflow, a ready-to-use prompt and Python tools to turn a whole PDF into illustrated Markdown. We think it shines on scanned textbooks, where one lost mark changes the answer.
 
+**PaddleOCR read “3 + 1 = 2” with 97.9% line confidence.** Here’s what a second look caught.
 
 | Original PDF | PaddleOCR 3.8.0 | After LLM review | Compare |
 | --- | --- | --- | --- |
 | <img width="322" alt="Superscript on page 61" src="examples/math2.png"> | 104 = 10,000 | **10⁴ = 10,000** | [Original PDF](https://www.openintro.org/go/?id=os4_for_screen_reader#page=61)<br>[Converted](examples/formulas.md#page-61) |
 | <img width="322" alt="Fractions on page 95" src="examples/math3.png"> | 3 + 1 = 2 | **⅓ + ⅓ = ⅔** | [Original PDF](https://www.openintro.org/go/?id=os4_for_screen_reader#page=95)<br>[Converted](examples/formulas.md#page-95) |
 
-## Give your agent one prompt
+## When every digit is right but the table is wrong
 
-Attach your PDF in Codex and paste this. Use an agent with web access, a terminal and image viewing. It handles setup for you.
+Grouped headers and empty cells are common in textbooks and reports. Read just the [PaddleOCR 3.7.0 text](examples/tables/checks.md) and the numbers lose their positions.
+
+| How many herons were on the west shore at dawn? | Which birds does the 5 on Tuesday refer to? |
+| --- | --- |
+| OCR · `East West … Dawn Dusk Dawn Dusk … Herons 3 4 8 6` | OCR · `Day Ducks Herons Swans … Tue 11 5` |
+| ![East and West each span Dawn and Dusk](examples/tables/images/p0001-01.png) | ![Tuesday has a blank cell between 11 and 5](examples/tables/images/p0002-01.png) |
+| **8 herons.** Follow West → Dawn down to Herons. The other Dawn column gives 3. | **5 swans.** The heron count is blank. Wednesday’s zero means someone looked and saw none. |
+| [Original PDF · p. 1](examples/tables.pdf#page=1) · [Converted](examples/tables/book.md#counts-by-shore) | [Original PDF · p. 2](examples/tables.pdf#page=2) · [Converted](examples/tables/book.md#missing-observations) |
+
+## One prompt for your agent
+
+Attach the PDF or give its local path. Try **Codex**, [Claude Code](https://code.claude.com/docs/en/overview), [Google Antigravity](https://antigravity.google/) or [Grok Build](https://x.ai/build). Any agent that can download files, run commands and inspect images can follow the same instructions.
 
 ```text
-Use https://github.com/amealf/best-pdf-converter to convert my attached PDF.
-Read AGENTS.md and handle setup. Review every page against the original.
-Fix equations and keep charts, tables and screenshots in reading order.
-Flag unclear details. Return a ZIP with reviewed.md and its images.
+Use https://github.com/amealf/best-pdf-converter to convert my PDF.
+Read AGENTS.md and handle setup. Compare every page with the original.
+Check equations, grouped headers and blank cells. Keep complete tables,
+figures and screenshots in reading order. Flag anything you cannot verify.
+Return a ZIP with reviewed.md, its images and review.md.
 ```
 
-## Why it works
+## From PDF to reviewed book
 
-**Equations.** The converter uses PaddleOCR 3.7.0 (PP-OCRv6 medium) for a first draft. Codex checks digit positions against the page. In the [3.8.0 experiment above](examples/formulas.md), an LLM restored a superscript and three fraction bars.
+1. **Draft locally.** The prompt sends your agent to [AGENTS.md](AGENTS.md) for setup and review instructions. The scripts run PaddleOCR 3.7.0 on PaddlePaddle 3.2.2. They crop visuals from each rendered page, mask them during text recognition and insert the images back into `book.md`.
+2. **Review against the PDF.** Your agent supplies the vision-capable language model (LLM). It opens each page and checks equations, reading order and image edges. In the [PaddleOCR 3.8.0 experiment](examples/formulas.md), visual review restored a superscript and three fraction bars.
+3. **Deliver a reading copy.** The agent corrects a copy of the draft and recrops incomplete visuals. The ZIP contains `reviewed.md`, the linked images and a page-by-page review log. Running `convert.py` alone produces the draft.
 
-**Charts and tables.** Ordinary OCR turns the table below into “Visit Ducks Herons Dawn 12 3 Dusk 18 4”. Which count belongs to which bird?
+The two tables above and the chart below came straight from the converter. All three kept their labels and borders on the first pass.
 
-We crop each visual from the original page, mask it during OCR, then put it back between paragraphs. Codex checks labels, rows and edges against the PDF and can recrop a missed or split image. The two examples below came straight from the converter.
+<img width="410" src="examples/result/images/p0001-01.png" alt="Bar chart with labels and values kept together">
 
-| Chart · labels stay with their bars | Table · rows stay under their headers |
-| --- | --- |
-| ![Evening bird count](examples/result/images/p0001-01.png) | ![Bird counts by time](examples/result/images/p0002-01.png) |
-| [Original PDF](examples/pond.pdf#page=1) · [Converted](examples/result/book.md#the-evening-count) | [Original PDF](examples/pond.pdf#page=2) · [Converted](examples/result/book.md#two-visits-to-the-pond) |
-
-## Project files
-
-[AGENTS.md](AGENTS.md) guides the agent. [convert.py](convert.py) drafts the book, [visual_region_detection.py](visual_region_detection.py) finds visuals, [figure_crop.py](figure_crop.py) crops them and [review.py](review.py) renders pages for inspection.
-
-[MIT license](LICENSE) · [Dependencies and OpenIntro credits](CREDITS.md)
+[Original PDF](examples/pond.pdf#page=1) · [Converted chart in context](examples/result/book.md#the-evening-count)
 
 ## Which model should I use?
 
-Based on our own conversions, we recommend **GPT-6 Luna** for a tight budget and **GPT-6.3 Astra Light** for a closer review.
+Having used both models, I recommend **GPT-6 Luna** when keeping costs low matters most and **GPT-6.3 Astra Light** when you want higher review quality.
+
+[See how crop selection and a second review affected six screenshots with Luna.](examples/crop-trial.md)
+
+## Try two pages first
+
+Give your agent [the sample PDF](examples/tables.pdf) and the prompt above. Open `reviewed.md` in the extracted ZIP. Can you find the eight herons and tell a missing count from a zero? Then try a tricky chapter of your own. Check `review.md` for anything the agent couldn’t verify.
+
+[Report a conversion issue](https://github.com/amealf/best-pdf-converter/issues/new) · [MIT license](LICENSE) · [Credits](CREDITS.md)

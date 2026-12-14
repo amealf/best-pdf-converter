@@ -1,51 +1,65 @@
 <h1 align="center">Best PDF Converter</h1>
-<p align="center"><strong>把整本 PDF 转成图文混排的 Markdown，交给 Codex 逐页复核。</strong></p>
+<p align="center"><strong>PaddleOCR 生成全书初稿，能看图的大语言模型（LLM）逐页复核。</strong></p>
 <p align="center">
   <a href="README.md">English</a> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a>
 </p>
 <p align="center">
-  <a href="AGENTS.md"><img alt="Codex workflow" src="https://img.shields.io/badge/Codex-agent%20workflow-116B59?style=flat-square"></a>
+  <a href="AGENTS.md"><img alt="Agent workflow" src="https://img.shields.io/badge/Agent-workflow-116B59?style=flat-square"></a>
   <a href="requirements.txt"><img alt="PaddleOCR 3.7.0" src="https://img.shields.io/badge/PaddleOCR-3.7.0-245AC2?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-586579?style=flat-square"></a>
 </p>
 
-**PaddleOCR 把算式读成了「3 + 1 = 2」，这一行的识别置信度高达 97.9%。** 我们觉得，这可能是最适合扫描版教材的 PDF 转换工具。看看对照原页后找回了什么。
+这个仓库提供一套整书转换流程、一段可以直接复制的提示词（prompt）和一组 Python 工具。智能体用它们把 PDF 转成图文混排的 Markdown，尤其适合处理少一个符号就会改变答案的扫描版教材。
+
+**PaddleOCR 把算式读成了「3 + 1 = 2」，这一行的识别置信度高达 97.9%。** 对照原页，问题就很明显了。
 
 | 原页局部 | PaddleOCR 3.8.0 | 大模型复核后 | 查看示例 |
 | --- | --- | --- | --- |
 | <img width="322" alt="第 61 页的上标" src="examples/math2.png"> | 104 = 10,000 | **10⁴ = 10,000** | [原始 PDF](https://www.openintro.org/go/?id=os4_for_screen_reader#page=61)<br>[转换结果](examples/formulas.md#page-61) |
 | <img width="322" alt="第 95 页的分数" src="examples/math3.png"> | 3 + 1 = 2 | **⅓ + ⅓ = ⅔** | [原始 PDF](https://www.openintro.org/go/?id=os4_for_screen_reader#page=95)<br>[转换结果](examples/formulas.md#page-95) |
 
-## 把 PDF 和这段话交给 Codex
+## 数字都认对了，为什么还会读错表？
 
-在 Codex 里附上 PDF，复制下面的提示词。智能体（agent）需要能联网、运行命令和查看图片，下载项目和安装依赖都交给它。
+教材和报告里常见多层表头和空白单元格。把 [PaddleOCR 3.7.0 读出的文字](examples/tables/checks.md)连起来看，数字还在，行列关系却丢了。
+
+| 两列都叫「清晨」，西岸有几只苍鹭？ | 周二记录的「5」指的是哪种鸟？ |
+| --- | --- |
+| 直接识别 · `East West … Dawn Dusk Dawn Dusk … Herons 3 4 8 6` | 直接识别 · `Day Ducks Herons Swans … Tue 11 5` |
+| ![东西两岸各有清晨和傍晚两列](examples/tables/images/p0001-01.png) | ![周二的 11 和 5 之间有一个空格](examples/tables/images/p0002-01.png) |
+| **西岸有 8 只苍鹭。** 沿着「West → Dawn」往下找到「Herons」。东岸同一时段有 3 只。 | **5 只天鹅。** 周二的苍鹭一栏空着，表示没记录。周三填了 0，表示观察过，没看到。 |
+| [原始 PDF · 第 1 页](examples/tables.pdf#page=1) · [转换结果](examples/tables/book.md#counts-by-shore) | [原始 PDF · 第 2 页](examples/tables.pdf#page=2) · [转换结果](examples/tables/book.md#missing-observations) |
+
+## 把 PDF 和这段话交给智能体
+
+附上 PDF 或告诉智能体（agent）文件路径。可以试试 **Codex**、[Claude Code](https://code.claude.com/docs/en/overview)、[Google Antigravity](https://antigravity.google/) 或 [Grok Build](https://x.ai/build)。其他能下载文件、运行命令和查看图片的智能体也可以照这套流程做。
 
 ```text
-请用 https://github.com/amealf/best-pdf-converter 转换我附上的 PDF。
+请用 https://github.com/amealf/best-pdf-converter 转换我的 PDF。
 阅读 AGENTS.md，准备好运行环境，逐页对照原稿复核。
-修正公式，按阅读顺序保留完整的插图、表格和截图。标出看不清的地方。
-把复核后的 reviewed.md 和配图打包成 ZIP 给我。
+检查公式、多层表头和空白单元格，按阅读顺序保留完整的表格、插图和截图。
+标出无法确认的地方，把 reviewed.md、配图和复核记录 review.md 打包成 ZIP 给我。
 ```
 
-## 为什么要对照原页
+## 从 PDF 到复核稿
 
-**公式**　开源版用 PaddleOCR 3.7.0（PP-OCRv6 medium）生成初稿，Codex 再回到原页看数字的位置。在上面的 [3.8.0 版实验](examples/formulas.md)里，大语言模型（LLM）找回了一个上标和三条分数线。
+1. **本地生成初稿。** 提示词让智能体按 [AGENTS.md](AGENTS.md) 准备环境。脚本在飞桨（PaddlePaddle 3.2.2）上运行 PaddleOCR 3.7.0，从原页裁出图表，识别正文时遮住图表，再把图片放回初稿 `book.md` 的相应段落之间。
+2. **逐页对照原稿。** 智能体调用自身的视觉模型，查看原页，检查公式、阅读顺序和图表边缘。上面的 [PaddleOCR 3.8.0 实验](examples/formulas.md)中，模型找回了一个上标和三条分数线。
+3. **交付复核稿。** 智能体保留初稿，在副本上修正文字、重裁缺图，最后把 `reviewed.md`、配图和逐页复核记录打包成 ZIP。单独运行 `convert.py` 会得到初稿。
 
-**图表**　直接用光学字符识别（OCR）读右边的表格，会得到「Visit Ducks Herons Dawn 12 3 Dusk 18 4」。现在还能一眼看出傍晚有几只苍鹭吗？
+上面两张表和下面这张统计图都来自程序第一次裁图的结果，标签和边框完整保留。
 
-程序从原页裁下整张图表，识别正文时遮住这块区域，再把图放回段落之间。Codex 对照原页检查标签、行列和边框，遇到漏图或裁切不全时可以重裁。下面两张图都是程序直接裁出来的。
+<img width="410" src="examples/result/images/p0001-01.png" alt="统计图保留了标签、条形和数值">
 
-| 统计图里的标签和条形一一对应 | 表头和数据保留在同一张图里 |
-| --- | --- |
-| ![傍晚的鸟类数量](examples/result/images/p0001-01.png) | ![清晨和傍晚的鸟类数量](examples/result/images/p0002-01.png) |
-| [原始 PDF](examples/pond.pdf#page=1) · [转换结果](examples/result/book.md#the-evening-count) | [原始 PDF](examples/pond.pdf#page=2) · [转换结果](examples/result/book.md#two-visits-to-the-pond) |
-
-## 项目结构
-
-[AGENTS.md](AGENTS.md) 说明智能体的工作步骤。[convert.py](convert.py) 生成初稿，[visual_region_detection.py](visual_region_detection.py) 定位图表，[figure_crop.py](figure_crop.py) 裁图，[review.py](review.py) 提供复核用的原页和局部图。
-
-[MIT 许可证](LICENSE) · [依赖与教材出处](CREDITS.md)
+[原始 PDF](examples/pond.pdf#page=1) · [查看统计图在正文中的位置](examples/result/book.md#the-evening-count)
 
 ## 模型怎么选
 
-按我们转换书籍的经验，想尽量省钱就选 **GPT-6 Luna**。对复核质量有更高要求，推荐 **GPT-6.3 Astra Light**。
+按我实际使用这两个模型的经验，想尽量省钱就选 **GPT-6 Luna**，对复核质量有更高要求就选 **GPT-6.3 Astra Light**。
+
+[查看 Luna 在六张截图上的裁图和复核结果](examples/crop-trial.md)
+
+## 先拿两页试试
+
+把[这份两页 PDF](examples/tables.pdf) 和上面的提示词交给智能体。解压后打开 `reviewed.md`，看看能不能一眼找到西岸的 8 只苍鹭，分清空白和零。再试试自己书里最难的一章，打开 `review.md` 就能看到哪些地方还需要你确认。
+
+[反馈转换问题](https://github.com/amealf/best-pdf-converter/issues/new) · [MIT 许可证](LICENSE) · [依赖与教材出处](CREDITS.md)

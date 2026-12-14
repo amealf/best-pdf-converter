@@ -19,7 +19,7 @@ Substitute the PDF path and a new output directory. The first run downloads mode
 
 1. Render each physical page in order, even pages with zero detections. Start with `python review.py "input.pdf" 1 output/page-1.png`. Open the PNG visually, zoom into details and compare with the corresponding Markdown and every linked image. Work in groups of up to four pages. Track progress and uncertainties by page in `output/review.md`.
 2. Check superscripts, fraction bars, operators and units. Correct only errors visible on the page. Preserve wording, language and punctuation. Check column order and paragraph breaks. Flag unreadable text with a page reference.
-3. Check chart axes, legends, screenshot edges, table borders, headers and every row. Keep each visual together in reading order. For a missed, split or clipped figure, run `python review.py "input.pdf" 1 output/images/fixed-1.png --box LEFT TOP RIGHT BOTTOM` using original rendered pixel coordinates from the top left. Inspect the new crop. Update the link, record the box and remove only duplicated text inside the crop. Keep captions once.
+3. Check chart axes, legends, screenshot edges, table borders, headers and every row. Trace grouped headers down to the data. Preserve empty cells and distinguish them from printed zeros. Keep each visual together in reading order. For a missed, split or clipped figure, run `python review.py "input.pdf" 1 output/images/fixed-1.png --box LEFT TOP RIGHT BOTTOM` using original rendered pixel coordinates from the top left. Inspect the new crop. Update the link, record the box and remove only duplicated text inside the crop. Keep captions once.
 
 ## Deliver
 
