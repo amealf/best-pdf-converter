@@ -1,5 +1,5 @@
 <h1 align="center">Best PDF Converter</h1>
-<p align="center"><strong>PaddleOCR 生成全书初稿，能看图的大语言模型（LLM）逐页复核。</strong></p>
+<p align="center">本地 PaddleOCR 出初稿，支持视觉的编程智能体逐页校对。</p>
 <p align="center">
   <a href="README.md">English</a> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a>
 </p>
@@ -9,28 +9,23 @@
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-586579?style=flat-square"></a>
 </p>
 
-这个仓库提供一套整书转换流程、一段可以直接复制的提示词（prompt）和一组 Python 工具。智能体用它们把 PDF 转成图文混排的 Markdown，尤其适合处理少一个符号就会改变答案的扫描版教材。
+扫描版教材和技术书转 Markdown，常见方案各有短板。纯 OCR 速度快，但容易静默出错，经常丢掉上标、吞掉分数线、把复杂表格认乱，还会给出很高的置信度。直接把整本书的原页喂给视觉大模型，成本偏高，也容易漏行或改写原文。
 
-**PaddleOCR 把算式读成了「3 + 1 = 2」，这一行的识别置信度高达 97.9%。** 对照原页，问题就很明显了。
+这个仓库把流程拆成两步：
 
-| 原页局部 | PaddleOCR 3.8.0 | 大模型复核后 | 查看示例 |
+1. **本地脚本**（`convert.py`）：用 PaddleOCR 提取正文，同时把表格、统计图和截图直接从原页裁成 PNG。
+2. **编程智能体**（`AGENTS.md`）：把渲染后的原页和初稿放在一起逐页核对，修正公式和阅读顺序，删掉重复切图，重裁被切边的内容。
+
+下面是一个真实案例。在 *OpenIntro Statistics* 中，PaddleOCR 把 `⅓ + ⅓ = ⅔` 识别成了 `3 + 1 = 2`，整行置信度达到 **97.9%**：
+
+| 原页局部 | PaddleOCR 3.8.0 | 智能体复核后 | 对比链接 |
 | --- | --- | --- | --- |
-| <img width="322" alt="第 61 页的上标" src="examples/math2.png"> | 104 = 10,000 | **10⁴ = 10,000** | [原始 PDF](https://www.openintro.org/go/?id=os4_for_screen_reader#page=61)<br>[转换结果](examples/formulas.md#page-61) |
-| <img width="322" alt="第 95 页的分数" src="examples/math3.png"> | 3 + 1 = 2 | **⅓ + ⅓ = ⅔** | [原始 PDF](https://www.openintro.org/go/?id=os4_for_screen_reader#page=95)<br>[转换结果](examples/formulas.md#page-95) |
+| <img width="322" alt="第 61 页的上标" src="examples/math2.png"> | `104 = 10,000` | **10⁴ = 10,000** | [原书第 61 页](https://www.openintro.org/go/?id=os4_for_screen_reader#page=61)<br>[转换结果](examples/formulas.md#page-61) |
+| <img width="322" alt="第 95 页的分数" src="examples/math3.png"> | `3 + 1 = 2` | **⅓ + ⅓ = ⅔** | [原书第 95 页](https://www.openintro.org/go/?id=os4_for_screen_reader#page=95)<br>[转换结果](examples/formulas.md#page-95) |
 
-## 从原页裁下整张表
+## 快速开始
 
-程序用版面检测（layout detection）定位表格，把整张表裁成 PNG，放回正文。识别文字时会遮住表格区域。复核时要看表头、边框和最后一行有没有被裁掉。下面两张图就是 Markdown 里的实际配图。
-
-| 两列都叫「清晨」，西岸有几只苍鹭？ | 周二记录的「5」指的是哪种鸟？ |
-| --- | --- |
-| ![东西两岸各有清晨和傍晚两列](examples/tables/images/p0001-01.png) | ![周二的 11 和 5 之间有一个空格](examples/tables/images/p0002-01.png) |
-| **西岸有 8 只苍鹭。** 沿着「West → Dawn」往下找到「Herons」。东岸同一时段有 3 只。 | **5 只天鹅。** 周二的苍鹭一栏空着，表示没记录。周三填了 0，表示观察过，没看到。 |
-| [原始 PDF · 第 1 页](examples/tables.pdf#page=1) · [转换结果](examples/tables/book.md#counts-by-shore) | [原始 PDF · 第 2 页](examples/tables.pdf#page=2) · [转换结果](examples/tables/book.md#missing-observations) |
-
-## 把 PDF 和这段话交给智能体
-
-附上 PDF 或告诉智能体（agent）文件路径。可以试试 **Codex**、[Claude Code](https://code.claude.com/docs/en/overview)、[Google Antigravity](https://antigravity.google/) 或 [Grok Build](https://x.ai/build)。其他能下载文件、运行命令和查看图片的智能体也可以照这套流程做。
+把 PDF 发给智能体（直接上传或提供本地路径），附上下面这段提示词。支持 **Codex**、[Claude Code](https://code.claude.com/docs/en/overview)、[Google Antigravity](https://antigravity.google/)、[Grok Build](https://x.ai/build)，以及任何能执行终端命令并且查看图片的智能体。
 
 ```text
 请用 https://github.com/amealf/best-pdf-converter 转换我的 PDF。
@@ -39,36 +34,62 @@
 标出无法确认的地方，把 reviewed.md、配图和复核记录 review.md 打包成 ZIP 给我。
 ```
 
-## 从 PDF 到复核稿
+智能体会按照 [AGENTS.md](AGENTS.md) 自动配置 Python 3.12 环境、运行本地脚本、分批对照原页校对，最后打包交付 ZIP（包含 `reviewed.md`、引用的 `images/` 目录和逐页记录 `review.md`）。
 
-1. **本地生成初稿。** 提示词让智能体按 [AGENTS.md](AGENTS.md) 准备环境。脚本在飞桨（PaddlePaddle 3.2.2）上运行 PaddleOCR 3.7.0，从原页裁出图表，识别正文时遮住图表，再把图片放回初稿 `book.md` 的相应段落之间。
-2. **逐页对照原稿。** 智能体调用自身的视觉模型，查看原页，检查公式、阅读顺序和图表边缘。上面的 [PaddleOCR 3.8.0 实验](examples/formulas.md)中，模型找回了一个上标和三条分数线。
-3. **交付复核稿。** 智能体保留初稿，在副本上修正文字、重裁缺图，最后把 `reviewed.md`、配图和逐页复核记录打包成 ZIP。单独运行 `convert.py` 会得到初稿。
+如果只需要本地初稿，可以直接运行脚本：
 
-上面两张表和下面这张统计图都来自程序第一次裁图的结果，标签和边框完整保留。
+```sh
+pip install -r requirements.txt
+python convert.py "input.pdf" output
+```
+
+## 表格、统计图与截图的处理方式
+
+### 复杂表格整张保留为图片
+
+遇到合并表头、多层分组或留白单元格时，硬转成 Markdown 表格很容易错位。`convert.py` 会先定位表格区域，在正文 OCR 时遮住这块区域，再把完整表格从原页裁成 PNG 插回正文。复核阶段，智能体会确认表头、边框和末行都在画面里。
+
+下面两张表都是本地脚本一次裁出的原图，直接可用：
+
+| 合并表头保持清晰 | 空白单元格与 0 区分明确 |
+| --- | --- |
+| ![东西两岸各有清晨和傍晚两列](examples/tables/images/p0001-01.png) | ![周二的 11 和 5 之间有一个空格](examples/tables/images/p0002-01.png) |
+| 两列都叫 Dawn，保留顶层分组后可以明确看出「West → Dawn」对应 **8 只苍鹭**，「East → Dawn」对应 **3 只**。 | 周二苍鹭一栏留空，表示未记录，天鹅为 **5 只**。周三的 **0** 表示观测后确认没有出现。 |
+| [原书第 1 页](examples/tables.pdf#page=1) · [转换结果](examples/tables/book.md#counts-by-shore) | [原书第 2 页](examples/tables.pdf#page=2) · [转换结果](examples/tables/book.md#missing-observations) |
+
+### 初稿宁宽勿漏，复核阶段去重
+
+版面检测很容易把坐标轴标签或图框边缘切掉。`figure_crop.py` 会先多留一圈安全边距，只裁掉纯白留白，保证图表的标签和边框在第一轮就完整保留：
 
 <img width="410" src="examples/result/images/p0001-01.png" alt="统计图保留了标签、条形和数值">
 
-[原始 PDF](examples/pond.pdf#page=1) · [查看统计图在正文中的位置](examples/result/book.md#the-evening-count)
+[原始 PDF](examples/pond.pdf#page=1) · [查看在正文中的位置](examples/result/book.md#the-evening-count)
 
-## 同一张截图，折线图为什么出现了两次？
+这种召回优先的策略偶尔会产出嵌套重复图。例如一张软件截图里包含折线图时，程序可能先裁下整张界面，又把里面的折线图单独裁了一遍。智能体对照原页复核时，会保留带完整上下文的界面截图（例如 **Station B** 与 **08:00**），删掉多余的局部图：
 
-这道练习问的是「哪个观测站，几点读数？」初稿先插入整张界面，又把里面的折线图插了一次。复核时保留整张界面，去掉重复的小图，读者就能在图上找到「B 站，早上 8 点」。
-
-| 复核稿保留的完整截图 | 初稿多插入的一张图 |
+| 保留完整界面截图 | 删掉重复的局部折线图 |
 | --- | --- |
 | <img width="238" src="examples/screen/images/p0001-01.png" alt="完整水位观测界面"> | <img width="238" src="examples/screen/images/p0001-02.png" alt="重复的局部折线图"> |
 
 [原始 PDF](examples/screen.pdf) · [初稿](examples/screen/draft.md) · [复核稿](examples/screen/reviewed.md)
 
-## 模型怎么选
+## 转换流程
 
-想尽量省钱就选 **GPT-6 Luna**，对复核质量有更高要求就选 **GPT-6.3 Astra Light**。
+1. **生成本地初稿**（`convert.py`）：用 `pypdfium2` 渲染每一页（长边最高 3600 px），通过 `PP-DocLayout_plus-L` 和 OpenCV 连通域检测定位图表区域，遮盖图表后再用 `PP-OCRv6` 识别正文，输出 `book.md`、`book.txt`、`pages.jsonl` 和 `images/`。
+2. **逐页视觉复核**（`review.py` 与 `AGENTS.md`）：复制一份 `reviewed.md` 进行修改，保留原始初稿。智能体每次最多打开四页原图对照检查，修正公式、排版顺序和裁图边缘，遇到漏裁或切边时调用 `review.py --box` 重裁。
+3. **打包交付**：输出最终 ZIP，包含 `reviewed.md`、所有引用的配图，以及记录复核范围与存疑处的 `review.md`。
 
-[查看 Luna 和 Astra Light 在同组六张截图上的裁图结果](examples/crop-trial.md)
+## 模型选择
 
-## 先拿两页试试
+- **GPT-6 Luna**：处理长书、想控制开销时的默认选择。
+- **GPT-6.3 Astra Light**：在复杂截图边界和密集版面上，首轮复核准确率更高。
 
-把[这份两页 PDF](examples/tables.pdf) 和上面的提示词交给智能体。解压后打开 `reviewed.md`，看看能不能一眼找到西岸的 8 只苍鹭，分清空白和零。再试试自己书里最难的一章，打开 `review.md` 就能看到哪些地方还需要你确认。
+两个模型在六页截图上的实测对比见 [examples/crop-trial.md](examples/crop-trial.md)。
 
-[反馈转换问题](https://github.com/amealf/best-pdf-converter/issues/new) · [MIT 许可证](LICENSE) · [依赖与教材出处](CREDITS.md)
+## 先用两页试跑
+
+正式转换整本书前，可以先拿仓库里的两页样例 [examples/tables.pdf](examples/tables.pdf) 配合上面的提示词试跑一次。解压后看看 `reviewed.md` 的表格裁图和 `review.md` 的记录格式，确认符合预期，再换自己书里最难的一章。
+
+---
+
+[提交问题](https://github.com/amealf/best-pdf-converter/issues/new) · [MIT 许可证](LICENSE) · [依赖与示例出处](CREDITS.md)
