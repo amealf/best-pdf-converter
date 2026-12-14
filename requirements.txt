@@ -1,0 +1,7 @@
+paddlepaddle==3.2.2
+paddleocr==3.7.0
+paddlex==3.7.1
+pypdfium2>=4.30,<6
+opencv-contrib-python==4.10.0.84
+numpy>=1.26,<2.4
+Pillow>=10.3

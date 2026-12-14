@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+*.pyc
+*.pdf
+!examples/pond.pdf
+output/
+.env
+models/

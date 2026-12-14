@@ -1,0 +1,79 @@
+"""Recall-first source crops: remove blank padding, never uncertain content."""
+from __future__ import annotations
+
+import cv2
+import math
+import numpy as np
+from PIL import ImageOps
+
+
+def prepare_figure_crop(image, coordinate, padding=18, excluded_boxes=(), neighbor_figures=()):
+    width, height = image.size
+    x0, y0, x1, y1 = map(float, coordinate)
+    x0, y0, x1, y1 = max(0, x0), max(0, y0), min(width, x1), min(height, y1)
+    if not (0 <= x0 < x1 <= width and 0 <= y0 < y1 <= height):
+        raise ValueError(f"Invalid figure coordinates: {coordinate}")
+    margin = max(0, int(padding))
+    x_margin = max(margin, math.ceil((x1-x0) * .06))
+    y_margin = max(margin, math.ceil((y1-y0) * .06))
+    bounds = [max(0, math.floor(x0)-x_margin), max(0, math.floor(y0)-y_margin),
+              min(width, math.ceil(x1)+x_margin), min(height, math.ceil(y1)+y_margin)]
+    requested_bounds = list(bounds)
+    proposed = list(bounds)
+    for box in excluded_boxes:
+        bx0, by0, bx1, by1 = box
+        if bx0 < x1 and bx1 > x0:
+            if by1 <= y0:
+                proposed[1] = max(proposed[1], min(math.floor(y0), math.ceil(by1)+1))
+            elif by0 >= y1:
+                proposed[3] = min(proposed[3], max(math.ceil(y1), math.floor(by0)-1))
+        if by0 < y1 and by1 > y0:
+            if bx1 <= x0:
+                proposed[0] = max(proposed[0], min(math.floor(x0), math.ceil(bx1)+1))
+            elif bx0 >= x1:
+                proposed[2] = min(proposed[2], max(math.ceil(x1), math.floor(bx0)-1))
+    for bx0, by0, bx1, by1 in neighbor_figures:
+        if bx0 < x1 and bx1 > x0:
+            if by1 <= y0:
+                proposed[1] = max(proposed[1], math.floor((by1 + y0) / 2))
+            elif by0 >= y1:
+                proposed[3] = min(proposed[3], math.ceil((y1 + by0) / 2))
+        if by0 < y1 and by1 > y0:
+            if bx1 <= x0:
+                proposed[0] = max(proposed[0], math.floor((bx1 + x0) / 2))
+            elif bx0 >= x1:
+                proposed[2] = min(proposed[2], math.ceil((x1 + bx0) / 2))
+    pixels = np.asarray(image.convert("RGB"))
+    blocked_trims = []
+    strips = [(bounds[0], bounds[1], proposed[0], bounds[3]),
+              (bounds[0], bounds[1], bounds[2], proposed[1]),
+              (proposed[2], bounds[1], bounds[2], bounds[3]),
+              (bounds[0], proposed[3], bounds[2], bounds[3])]
+    for side, (left, top, right, bottom) in enumerate(strips):
+        strip = pixels[top:bottom, left:right]
+        if strip.size and np.any(strip < 250):
+            blocked_trims.append(side)
+        else:
+            bounds[side] = proposed[side]
+    crop = image.crop(tuple(bounds)).convert("RGB")
+    gray = cv2.cvtColor(np.asarray(crop), cv2.COLOR_RGB2GRAY)
+    foreground = cv2.findNonZero((gray < 250).astype(np.uint8))
+    touches_edge = False
+    content_bounds = list(bounds)
+    if foreground is not None:
+        left, top, content_width, content_height = cv2.boundingRect(foreground)
+        right, bottom = left+content_width, top+content_height
+        touches_edge = left == 0 or top == 0 or right == crop.width or bottom == crop.height
+        # Trim only blank padding outside the detected figure, never its interior.
+        left = min(left, max(0, math.floor(x0)-bounds[0]))
+        top = min(top, max(0, math.floor(y0)-bounds[1]))
+        right = max(right, min(crop.width, math.ceil(x1)-bounds[0]))
+        bottom = max(bottom, min(crop.height, math.ceil(y1)-bounds[1]))
+        crop = crop.crop((left, top, right, bottom))
+        content_bounds = [bounds[0]+left, bounds[1]+top, bounds[0]+right, bounds[1]+bottom]
+    crop = ImageOps.expand(crop, border=margin, fill="white")
+    return crop, {"crop_coordinate": content_bounds, "display_border": margin,
+                  "priority": "figure_recall", "requested_coordinate": requested_bounds,
+                  "adaptive_margin": [x_margin, y_margin], "content_trim_blocked_sides": blocked_trims,
+                  "content_touches_source_crop_edge": touches_edge,
+                  "size": list(crop.size)}
