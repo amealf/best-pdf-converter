@@ -84,7 +84,14 @@ python convert.py "input.pdf" output
 - **GPT-6 Luna**：处理长书、想控制开销时的默认选择。
 - **GPT-6.3 Astra Light**：在复杂截图边界和密集版面上，首轮复核准确率更高。
 
-两个模型在六页截图上的实测对比见 [examples/crop-trial.md](examples/crop-trial.md)。
+我们让两个模型在同样的六页里各裁出一张完整截图。下表列出每轮通过检查的张数。
+
+| 模型 | 只看原页 | 提供候选裁图 | 最终复核后 |
+| --- | ---: | ---: | ---: |
+| GPT-6 Luna | 4/6 | 5/6 | 6/6 |
+| GPT-6.3 Astra Light | 6/6 | 6/6 | 6/6 |
+
+在手机阅读器那一页，Luna 首轮只裁出了屏幕里的照片，Astra Light 连同周围的界面一起保留了。复核后，两者都通过了检查。[查看裁图标准和逐页结果](examples/crop-trial.md)。
 
 ## 先用两页试跑
 
