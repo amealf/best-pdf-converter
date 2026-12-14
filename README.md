@@ -21,6 +21,7 @@ System.Object[]
 
 Attach your PDF in Codex and paste this. Use an agent with web access, a terminal and image viewing. It handles setup for you.
 
+```text
 Use https://github.com/amealf/best-pdf-converter to convert my attached PDF.
 Read AGENTS.md and handle setup. Review every page against the original.
 Fix equations and keep charts, tables and screenshots in reading order.
