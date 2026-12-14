@@ -7,3 +7,4 @@ output/
 .env
 models/
 !examples/tables.pdf
+!examples/screen.pdf

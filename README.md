@@ -18,13 +18,12 @@ This repository gives your agent a workflow, a ready-to-use prompt and Python to
 | <img width="322" alt="Superscript on page 61" src="examples/math2.png"> | 104 = 10,000 | **10⁴ = 10,000** | [Original PDF](https://www.openintro.org/go/?id=os4_for_screen_reader#page=61)<br>[Converted](examples/formulas.md#page-61) |
 | <img width="322" alt="Fractions on page 95" src="examples/math3.png"> | 3 + 1 = 2 | **⅓ + ⅓ = ⅔** | [Original PDF](https://www.openintro.org/go/?id=os4_for_screen_reader#page=95)<br>[Converted](examples/formulas.md#page-95) |
 
-## When every digit is right but the table is wrong
+## Keep the table as a single image
 
-Grouped headers and empty cells are common in textbooks and reports. Read just the [PaddleOCR 3.7.0 text](examples/tables/checks.md) and the numbers lose their positions.
+The converter locates the table, crops it from the original page as a PNG and masks that area during text recognition. The agent checks that the entire table fits inside the crop, from the top header to the last row. These are the actual images embedded in the Markdown.
 
 | How many herons were on the west shore at dawn? | Which birds does the 5 on Tuesday refer to? |
 | --- | --- |
-| OCR · `East West … Dawn Dusk Dawn Dusk … Herons 3 4 8 6` | OCR · `Day Ducks Herons Swans … Tue 11 5` |
 | ![East and West each span Dawn and Dusk](examples/tables/images/p0001-01.png) | ![Tuesday has a blank cell between 11 and 5](examples/tables/images/p0002-01.png) |
 | **8 herons.** Follow West → Dawn down to Herons. The other Dawn column gives 3. | **5 swans.** The heron count is blank. Wednesday’s zero means someone looked and saw none. |
 | [Original PDF · p. 1](examples/tables.pdf#page=1) · [Converted](examples/tables/book.md#counts-by-shore) | [Original PDF · p. 2](examples/tables.pdf#page=2) · [Converted](examples/tables/book.md#missing-observations) |
@@ -36,8 +35,8 @@ Attach the PDF or give its local path. Try **Codex**, [Claude Code](https://code
 ```text
 Use https://github.com/amealf/best-pdf-converter to convert my PDF.
 Read AGENTS.md and handle setup. Compare every page with the original.
-Check equations, grouped headers and blank cells. Keep complete tables,
-figures and screenshots in reading order. Flag anything you cannot verify.
+Check equations. Keep each table as one complete image. Place figures and
+screenshots in reading order, remove duplicates and flag uncertainties.
 Return a ZIP with reviewed.md, its images and review.md.
 ```
 
@@ -53,11 +52,21 @@ The two tables above and the chart below came straight from the converter. All t
 
 [Original PDF](examples/pond.pdf#page=1) · [Converted chart in context](examples/result/book.md#the-evening-count)
 
+## One screenshot, two copies of the chart
+
+The exercise asks which station was selected and when the reading was taken. The draft included the whole screen and then repeated the chart inside it. The reviewed copy keeps the full screen once, so the reader can see **Station B at 08:00**.
+
+| Keep the whole screen | Drop the duplicate crop |
+| --- | --- |
+| <img width="238" src="examples/screen/images/p0001-01.png" alt="Full station screen"> | <img width="238" src="examples/screen/images/p0001-02.png" alt="Repeated chart alone"> |
+
+[Original PDF](examples/screen.pdf) · [Draft](examples/screen/draft.md) · [Reviewed copy](examples/screen/reviewed.md)
+
 ## Which model should I use?
 
 I recommend **GPT-6 Luna** when keeping costs low matters most and **GPT-6.3 Astra Light** when you want higher review quality.
 
-[See how crop selection and a second review affected six screenshots with Luna.](examples/crop-trial.md)
+[Compare Luna and Astra Light on the same six screenshot crops.](examples/crop-trial.md)
 
 ## Try two pages first
 

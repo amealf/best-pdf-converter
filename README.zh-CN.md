@@ -18,13 +18,12 @@
 | <img width="322" alt="第 61 页的上标" src="examples/math2.png"> | 104 = 10,000 | **10⁴ = 10,000** | [原始 PDF](https://www.openintro.org/go/?id=os4_for_screen_reader#page=61)<br>[转换结果](examples/formulas.md#page-61) |
 | <img width="322" alt="第 95 页的分数" src="examples/math3.png"> | 3 + 1 = 2 | **⅓ + ⅓ = ⅔** | [原始 PDF](https://www.openintro.org/go/?id=os4_for_screen_reader#page=95)<br>[转换结果](examples/formulas.md#page-95) |
 
-## 数字都认对了，为什么还会读错表？
+## 从原页裁下整张表
 
-教材和报告里常见多层表头和空白单元格。把 [PaddleOCR 3.7.0 读出的文字](examples/tables/checks.md)连起来看，数字还在，行列关系却丢了。
+程序用版面检测（layout detection）定位表格，把整张表裁成 PNG，放回正文。识别文字时会遮住表格区域。复核时要看表头、边框和最后一行有没有被裁掉。下面两张图就是 Markdown 里的实际配图。
 
 | 两列都叫「清晨」，西岸有几只苍鹭？ | 周二记录的「5」指的是哪种鸟？ |
 | --- | --- |
-| 直接识别 · `East West … Dawn Dusk Dawn Dusk … Herons 3 4 8 6` | 直接识别 · `Day Ducks Herons Swans … Tue 11 5` |
 | ![东西两岸各有清晨和傍晚两列](examples/tables/images/p0001-01.png) | ![周二的 11 和 5 之间有一个空格](examples/tables/images/p0002-01.png) |
 | **西岸有 8 只苍鹭。** 沿着「West → Dawn」往下找到「Herons」。东岸同一时段有 3 只。 | **5 只天鹅。** 周二的苍鹭一栏空着，表示没记录。周三填了 0，表示观察过，没看到。 |
 | [原始 PDF · 第 1 页](examples/tables.pdf#page=1) · [转换结果](examples/tables/book.md#counts-by-shore) | [原始 PDF · 第 2 页](examples/tables.pdf#page=2) · [转换结果](examples/tables/book.md#missing-observations) |
@@ -36,7 +35,7 @@
 ```text
 请用 https://github.com/amealf/best-pdf-converter 转换我的 PDF。
 阅读 AGENTS.md，准备好运行环境，逐页对照原稿复核。
-检查公式、多层表头和空白单元格，按阅读顺序保留完整的表格、插图和截图。
+复核公式，确认表格整张裁出、边缘完整。按阅读顺序插入配图，去掉重复截图。
 标出无法确认的地方，把 reviewed.md、配图和复核记录 review.md 打包成 ZIP 给我。
 ```
 
@@ -52,11 +51,21 @@
 
 [原始 PDF](examples/pond.pdf#page=1) · [查看统计图在正文中的位置](examples/result/book.md#the-evening-count)
 
+## 同一张截图，折线图为什么出现了两次？
+
+这道练习问的是「哪个观测站，几点读数？」初稿先插入整张界面，又把里面的折线图插了一次。复核时保留整张界面，去掉重复的小图，读者就能在图上找到「B 站，早上 8 点」。
+
+| 复核稿保留的完整截图 | 初稿多插入的一张图 |
+| --- | --- |
+| <img width="238" src="examples/screen/images/p0001-01.png" alt="完整水位观测界面"> | <img width="238" src="examples/screen/images/p0001-02.png" alt="重复的局部折线图"> |
+
+[原始 PDF](examples/screen.pdf) · [初稿](examples/screen/draft.md) · [复核稿](examples/screen/reviewed.md)
+
 ## 模型怎么选
 
-按我实际使用这两个模型的经验，想尽量省钱就选 **GPT-6 Luna**，对复核质量有更高要求就选 **GPT-6.3 Astra Light**。
+想尽量省钱就选 **GPT-6 Luna**，对复核质量有更高要求就选 **GPT-6.3 Astra Light**。
 
-[查看 Luna 在六张截图上的裁图和复核结果](examples/crop-trial.md)
+[查看 Luna 和 Astra Light 在同组六张截图上的裁图结果](examples/crop-trial.md)
 
 ## 先拿两页试试
 
