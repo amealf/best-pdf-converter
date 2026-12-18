@@ -16,6 +16,8 @@ This repo splits the work in two:
 1. **Local scripts (`convert.py`)** run PaddleOCR to extract the body text and crop tables, charts, and screenshots straight out of the source PDF as PNGs.
 2. **Your coding agent (`AGENTS.md`)** opens the rendered pages alongside the draft, fixes formulas and reading order, removes duplicate crops, and re-crops anything that got clipped.
 
+**Review policy.** Compare every page with its source before editing. Keep a matching draft unchanged. Inspect flagged text or layout against the page, verify repairs and report any unresolved pages. The hosted PDF Done Right workflow uses a Decisions first pass. This local workflow uses your agent and requires no additional API key.
+
 Here is why the second pass matters. On *OpenIntro Statistics*, PaddleOCR read `⅓ + ⅓ = ⅔` as `3 + 1 = 2` with **97.9% line confidence**:
 
 | Original PDF | PaddleOCR 3.8.0 | After agent review | Links |
