@@ -31,10 +31,7 @@ Give your agent your PDF (attached or as a local path) along with this prompt. W
 
 ```text
 Use https://github.com/amealf/best-pdf-converter to convert my PDF.
-Read AGENTS.md and handle setup. Compare every page with the original.
-Check equations. Keep each table as one complete image. Place figures and
-screenshots in reading order, remove duplicates and flag uncertainties.
-Return a ZIP with reviewed.md, its images and review.md.
+Follow AGENTS.md to handle setup, review every page, and return the final ZIP.
 ```
 
 [AGENTS.md](AGENTS.md) walks the agent through setting up Python 3.12, running the local converter, reviewing pages in small batches, and packaging the final ZIP (`reviewed.md`, linked `images/`, and a page-by-page `review.md`).
