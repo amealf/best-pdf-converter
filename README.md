@@ -9,6 +9,8 @@
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-586579?style=flat-square"></a>
 </p>
 
+Best PDF Converter is the open-source companion to [PDF Done Right](https://pdfdoneright.com/) by [Flyway](https://theflyway.work/about). Use this repository to create illustrated Markdown locally, or use the web app for Word, EPUB and Markdown with images.
+
 Converting a scanned textbook or technical PDF to Markdown usually breaks down in predictable ways. Pure OCR is fast, but it fails quietly—dropping exponents, flattening fractions, and scrambling multi-row tables while reporting high confidence. Feeding raw pages straight into a vision model gets expensive fast and risks skipped lines or rewritten prose.
 
 This repo splits the work in two:

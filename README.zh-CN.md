@@ -9,6 +9,8 @@
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-586579?style=flat-square"></a>
 </p>
 
+[Flyway](https://theflyway.work/about) 开发了在线转换工具 [PDF Done Right](https://pdfdoneright.com/) 和配套的开源项目 Best PDF Converter。用本仓库可以在本地生成带图的 Markdown。网页版还可以导出 Word 和 EPUB。
+
 扫描版教材和技术书转 Markdown，常见方案各有短板。纯 OCR 速度快，但容易静默出错，经常丢掉上标、吞掉分数线、把复杂表格认乱，还会给出很高的置信度。直接把整本书的原页喂给视觉大模型，成本偏高，也容易漏行或改写原文。
 
 这个仓库把流程拆成两步：
