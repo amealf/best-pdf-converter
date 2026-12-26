@@ -9,49 +9,56 @@
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-586579?style=flat-square"></a>
 </p>
 
-Best PDF Converter is the open-source companion to [PDF Done Right](https://pdfdoneright.com/) by [Flyway](https://theflyway.work/about). Use this repository to create illustrated Markdown locally, or use the web app for Word, EPUB and Markdown with images.
-
-Converting a scanned textbook or technical PDF to Markdown usually breaks down in predictable ways. Pure OCR is fast, but it fails quietly—dropping exponents, flattening fractions, and scrambling multi-row tables while reporting high confidence. Feeding raw pages straight into a vision model gets expensive fast and risks skipped lines or rewritten prose.
-
-This repo splits the work in two:
-
-1. **Local scripts (`convert.py`)** run PaddleOCR to extract the body text and crop tables, charts, and screenshots straight out of the source PDF as PNGs.
-2. **Your coding agent (`AGENTS.md`)** opens the rendered pages alongside the draft, fixes formulas and reading order, removes duplicate crops, and re-crops anything that got clipped.
-
-**Review policy.** Compare every page with its source before editing. Keep a matching draft unchanged. Inspect flagged text or layout against the page, verify repairs and report any unresolved pages. The hosted PDF Done Right workflow uses a Decisions first pass. This local workflow uses your agent and requires no additional API key.
-
-Here is why the second pass matters. On *OpenIntro Statistics*, PaddleOCR read `⅓ + ⅓ = ⅔` as `3 + 1 = 2` with **97.9% line confidence**:
-
-| Original PDF | PaddleOCR 3.8.0 | After agent review | Links |
-| --- | --- | --- | --- |
-| <img width="322" alt="Superscript on page 61" src="examples/math2.png"> | `104 = 10,000` | **10⁴ = 10,000** | [PDF p. 61](https://www.openintro.org/go/?id=os4_for_screen_reader#page=61)<br>[Converted](examples/formulas.md#page-61) |
-| <img width="322" alt="Fractions on page 95" src="examples/math3.png"> | `3 + 1 = 2` | **⅓ + ⅓ = ⅔** | [PDF p. 95](https://www.openintro.org/go/?id=os4_for_screen_reader#page=95)<br>[Converted](examples/formulas.md#page-95) |
-
 ## Quick start
 
-Give your agent your PDF (attached or as a local path) along with this prompt. Works with **Codex**, [Claude Code](https://code.claude.com/docs/en/overview), [Google Antigravity](https://antigravity.google/), [Grok Build](https://x.ai/build), or any agent that can run shell commands and view images.
+Give your PDF to a coding agent with this prompt. It works with **Codex**, [Claude Code](https://code.claude.com/docs/en/overview), [Google Antigravity](https://antigravity.google/), [Grok Build](https://x.ai/build), or any agent that can run shell commands and view images.
 
 ```text
 Use https://github.com/amealf/best-pdf-converter to convert my PDF.
 Follow AGENTS.md to handle setup, review every page, and return the final ZIP.
 ```
 
-[AGENTS.md](AGENTS.md) walks the agent through setting up Python 3.12, running the local converter, reviewing pages in small batches, and packaging the final ZIP (`reviewed.md`, linked `images/`, and a page-by-page `review.md`).
+You get a ZIP with `reviewed.md`, its `images/` and a page-by-page `review.md`. No extra API key is needed. To try it first, use the two-page sample [examples/tables.pdf](examples/tables.pdf).
 
-If you only want the raw local draft without agent review:
+If you only want the local draft, with no agent review:
 
 ```sh
 pip install -r requirements.txt
 python convert.py "input.pdf" output
 ```
 
-## Tables, charts, and screenshots
+## Why we built it
 
-### Keep complex tables as images
+Our team kept running into problems when we converted PDFs. Exponents disappeared, columns got mixed up, and tables lost their empty cells. OCR reported high confidence all the while. We kept fixing the process, one problem at a time.
 
-Markdown tables fall apart on merged headers, nested columns, and blank cells. To preserve exact layout, `convert.py` detects each table, masks it out before text recognition, and embeds the original crop directly in the Markdown. During review, the agent checks that headers, borders, and the bottom row are all intact.
+Then language models got better at looking at pages. With one checking every page against the original, the process finally gave us results we were happy with.
 
-Both tables below came straight out of the local converter and needed no re-cropping:
+It works in two steps. A local script reads the text and crops the pictures. Then your agent compares every page with the original and fixes what is wrong. We use the same approach in [PDF Done Right](https://pdfdoneright.com/) by [Flyway](https://theflyway.work/about), which also gives you Word and EPUB.
+
+## Examples
+
+### Exponents and fractions
+
+On *OpenIntro Statistics*, PaddleOCR read `⅓ + ⅓ = ⅔` as `3 + 1 = 2` with **97.9% line confidence**. Checking the line against the page fixed it.
+
+| Original PDF | PaddleOCR 3.8.0 | After agent review | Links |
+| --- | --- | --- | --- |
+| <img width="322" alt="Superscript on page 61" src="examples/math2.png"> | `104 = 10,000` | **10⁴ = 10,000** | [PDF p. 61](https://www.openintro.org/go/?id=os4_for_screen_reader#page=61)<br>[Converted](examples/formulas.md#page-61) |
+| <img width="322" alt="Fractions on page 95" src="examples/math3.png"> | `3 + 1 = 2` | **⅓ + ⅓ = ⅔** | [PDF p. 95](https://www.openintro.org/go/?id=os4_for_screen_reader#page=95)<br>[Converted](examples/formulas.md#page-95) |
+
+### Two columns
+
+Read straight across, two columns turn into sentences that make no sense. The converter now finds the block and keeps it whole. The text above and below stays text.
+
+| Before | Now |
+| --- | --- |
+| The ferry crew found a red mark just **The green clock by the ticket office** had stopped again. | <img width="410" src="examples/columns/images/p0001-01.png" alt="Two columns, Birch Point and South Harbour, kept side by side"> |
+
+[Original PDF](examples/columns.pdf#page=1) · [Converted](examples/columns/book.md) · [About this example](examples/columns/README.md)
+
+### Tables
+
+Tables stay as images, so every number stays under its heading. This gives the best value for money. Turning a table into editable cells takes a stronger, more expensive model, and even then no one can guarantee that every number is right.
 
 | Merged headers stay readable | Blank cells stay distinct from zero |
 | --- | --- |
@@ -59,36 +66,30 @@ Both tables below came straight out of the local converter and needed no re-crop
 | Two columns are both labeled *Dawn*. Keeping the grouped header makes it clear that West → Dawn has **8 herons** and East → Dawn has **3**. | On Tuesday, Herons is blank (no observation) while Swans is **5**. On Wednesday, **0** means someone looked and saw none. |
 | [PDF p. 1](examples/tables.pdf#page=1) · [Converted](examples/tables/book.md#counts-by-shore) | [PDF p. 2](examples/tables.pdf#page=2) · [Converted](examples/tables/book.md#missing-observations) |
 
-### Pad charts conservatively, clean up duplicates in review
+### Charts and screenshots
 
-Layout detectors frequently slice off axis labels or chart borders. `figure_crop.py` pads crops generously and only trims pure white margin, so labels and axes survive the first pass:
+Layout detectors often cut off axis labels and borders. The converter leaves extra room around each picture and trims only blank paper.
 
 <img width="410" src="examples/result/images/p0001-01.png" alt="Bar chart with labels and values kept together">
 
 [Original PDF](examples/pond.pdf#page=1) · [Converted chart in context](examples/result/book.md#the-evening-count)
 
-The trade-off with recall-first detection is occasional nested duplicates. When a UI screenshot contains a chart inside it, the detector may save the full screenshot *and* crop the inner chart again. During review, the agent compares the draft against the rendered page, keeps the full screenshot (preserving surrounding UI context like **Station B at 08:00**), and drops the redundant inner crop:
+A screenshot with a chart inside is saved once, as the full screen. That keeps details such as **Station B at 08:00** next to the chart.
 
-| Keep the full screenshot | Drop the duplicate inner crop |
-| --- | --- |
-| <img width="238" src="examples/screen/images/p0001-01.png" alt="Full station screen"> | <img width="238" src="examples/screen/images/p0001-02.png" alt="Repeated chart alone"> |
+<img width="300" src="examples/screen/images/p0001-01.png" alt="Full station screen with the chart inside">
 
-[Original PDF](examples/screen.pdf) · [Draft](examples/screen/draft.md) · [Reviewed copy](examples/screen/reviewed.md)
+[Original PDF](examples/screen.pdf) · [Reviewed copy](examples/screen/reviewed.md)
 
 ## How it works
 
-1. **Local draft (`convert.py`)** — Renders each page with `pypdfium2` (up to 3600 px on the long edge), detects visual regions with `PP-DocLayout_plus-L` plus OpenCV connected components, masks them out, and runs `PP-OCRv6` on the remaining text. Writes `book.md`, `book.txt`, `pages.jsonl`, and `images/`.
-2. **Visual review (`review.py` + `AGENTS.md`)** — Copies `book.md` to `reviewed.md` so the draft stays untouched. The agent renders original pages in batches of up to four, checks formulas, reading order, and image edges, and runs `review.py --box` to re-crop anything clipped or missed.
-3. **Packaged output** — Bundles `reviewed.md`, all referenced images, and a `review.md` log listing page coverage and anything the agent could not read clearly.
+1. **Local draft.** `convert.py` renders each page, finds tables, charts, screenshots and two-column blocks with `PP-DocLayout_plus-L` and OpenCV, and crops them from the original. `PP-OCRv6` reads the rest. Paragraphs are joined, and headers and page numbers are left out.
+2. **Page review.** The agent follows [AGENTS.md](AGENTS.md) and compares each page with the draft. A page that matches stays unchanged. For the others, it fixes the text or crops the picture again with `review.py --box`.
+3. **Final ZIP.** You get the reviewed copy, its images and a log of every page, including anything the agent couldn't read clearly.
 
 ## Which model to use
 
 - [**GPT-6 Luna**](examples/crop-trial.md#gpt-6-luna) — best pick if you want to keep token costs low on long books.
 - [**GPT-6.3 Astra Light**](examples/crop-trial.md#gpt-63-astra-light) — stronger first-pass accuracy on tricky crop boundaries and dense layouts.
-
-## Try a small sample first
-
-Before running a 400-page textbook, hand your agent the 2-page sample in [examples/tables.pdf](examples/tables.pdf) with the prompt above. Open `reviewed.md` to check the table crops and `review.md` to see how page notes look, then try one hard chapter from your own PDF.
 
 ---
 

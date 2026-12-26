@@ -8,3 +8,4 @@ output/
 models/
 !examples/tables.pdf
 !examples/screen.pdf
+!examples/columns.pdf

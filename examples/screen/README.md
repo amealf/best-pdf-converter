@@ -10,4 +10,4 @@ The lesson asks which station was selected and when it was read. The chart gives
 
 The first crop already contains the entire chart. The second repeats it between the screen and its caption. After comparing the two images with the page, we kept the first PNG unchanged, added descriptive alt text and removed the redundant link. The caption appears once, directly below the screen.
 
-This is an original lesson created for this repository. The two PNGs are actual outputs of the local converter.
+This is an original lesson created for this repository. The two PNGs are actual outputs of the converter from December 14, 2026. Since the December 26 update, `convert.py` merges the inner chart into the full screenshot and saves only the first crop.
