@@ -2,7 +2,7 @@
 
 [Original PDF](../columns.pdf) · [Converted](book.md) · [Crop coordinates](pages.jsonl)
 
-Both pages are test pages we wrote. The files here are the converter's output with no agent review.
+Both pages are test pages we wrote. The two-column PP-OCRv6 Medium result in the README comes from the converter before the December 26, 2026 update. The files here are the converter's output with no agent review.
 
 **Page 1** has two columns under a title. The converter keeps the columns as one image, so "The ferry crew found a red mark just" is followed by the next line of the same column. The title stays text.
 
